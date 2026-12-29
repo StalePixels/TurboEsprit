@@ -8,6 +8,16 @@ The program has nothing of the original in it. It reads the cities, the rules' n
 
 <img src="docs/screenshots/1-dusk.png" width="320" height="256" alt="Dusk: the yellow Lotus and a van at a zebra crossing, between houses with lit windows"> <img src="docs/screenshots/2-night.png" width="320" height="256" alt="Night in the city: traffic both ways at a zebra crossing"> <img src="docs/screenshots/3-lights.png" width="320" height="256" alt="By day: cars wait at a junction with red traffic lights">
 
+## Get the game
+
+The game is on SPUN, the Next's package manager: [Turbo Esprit Enhancer](https://spun.nextbestnetwork.com/catalogue/6j4rue). On a Next with SPUN:
+
+```
+.spun get 6j4rue
+```
+
+Or download the [zip](https://spun.nextbestnetwork.com/catalogue/6j4rue/download) and copy its files to a folder on the SD card. The game's page is [www.stalepixels.com/dev/spooge/turbo_esprit](https://www.stalepixels.com/dev/spooge/turbo_esprit/).
+
 ## What you need
 
 - A ZX Spectrum Next with 2 MB.
