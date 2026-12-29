@@ -136,7 +136,6 @@ The street is 320 x 136 pixels of Layer 2 in columns. The scale falls with the d
 - The interrupt handler uses slots 6 and 7 and puts them back.
 - Bank 17 and main memory are nearly full. In a debug build they are fuller than in a release.
 - `sp.py audit` names uses of other banks in `main.c`, in `tick`, `rule`, `streets` and the calls of `front`: they run while that bank is mapped, or give the address to `sp_far16`. The uses in `src/rules/game.c` are in the part for the host. Any other line is a fault.
-- z88dk warns of an integer range in the assembly of a bank when a label's address goes into a word. The word has the right 16 bits.
 
 ### Different from the original
 

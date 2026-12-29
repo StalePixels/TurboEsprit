@@ -47,6 +47,11 @@ include spooge.mk
 .DEFAULT_GOAL := all
 include banks.mk
 
+# The 16K banks run at 0xC000, where sp_far16 maps them, so they are linked there,
+# as banks.mk does for the pages. With z88dk's own origin, which has the page number
+# above bit 15, z80asm warns "integer range" at each array in a bank.
+SP_PRAGMAS += $(foreach b,16 17 18 19 22,-pragma-define:CRT_ORG_BANK_$(b)=0xC000)
+
 # The files that each list compiles: SP_SRCS_main, and SP_SRCS_NAME for each
 # bank and page. Main memory has src/main.lst and every *_main.lst that any
 # list reaches. A file can be in one bank or page only: in two, the link finds
@@ -80,7 +85,9 @@ CC = $(call Z88DK_RUN,$(CURDIR)) zcc
 # The release build sets the deeper register allocator search. That search makes
 # compiling much slower.
 OPT_FLAGS := $(if $(filter release,$(BUILD_TYPE)),--max-allocs-per-node200000)
-CFLAGS = +zxn -vn -startup=1 -clib=sdcc_iy -SO3 --opt-code-size $(OPT_FLAGS) \
+# Warning 110 says that zsdcc left out code that it had made itself. It comes from
+# correct conditions, and nothing in the source avoids it.
+CFLAGS = +zxn -vn -Cs"--disable-warning 110" -startup=1 -clib=sdcc_iy -SO3 --opt-code-size $(OPT_FLAGS) \
 	-Isrc -I$(SP_LIB_ABS)/src -pragma-include:$(CURDIR)/zpragma.inc $(SP_PRAGMAS)
 
 .PHONY: all release dirs clean
