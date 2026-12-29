@@ -6,7 +6,7 @@ You drive a Lotus through a city and look for a gang. A car with money meets the
 
 The program has nothing of the original in it. It reads the cities, the rules' numbers, the texts and the music from your own copy of the tape.
 
-<img src="docs/screenshots/1-dusk.png" width="320" height="256" alt="Dusk: the yellow Lotus and a van at a zebra crossing, between houses with lit windows"> <img src="docs/screenshots/2-night.png" width="320" height="256" alt="Night in the city: traffic both ways at a zebra crossing"> <img src="docs/screenshots/3-lights.png" width="320" height="256" alt="By day: cars wait at a junction with red traffic lights">
+<img src="docs/screenshots/1-dusk.png" width="320" height="256" alt="Dusk: the yellow Lotus and a van at a zebra crossing, between houses with lit windows"> <img src="docs/screenshots/2-night.png" width="320" height="256" alt="Night in the city: traffic at a zebra crossing"> <img src="docs/screenshots/3-day.png" width="320" height="256" alt="By day: the Lotus behind two cars in a street of shops">
 
 ## Get the game
 
@@ -46,6 +46,8 @@ On the map, J, L, A and S move it. The race goes on, but your car gets no gas. T
 - The hit car comes for you. If it stays next to you, it wins.
 - A person that you hit, an ordinary car that you shoot: these go on your penalty. At the end you are in one table or in the other.
 - Watch the fuel and the temperature. A garage is where a small street is closed on one side: stop there with the arrows off.
+
+Start a turn when the car is in the junction, not before it, and let go of the keys when the car is round. Too early or too long, and it stops across the road. If it is stuck there, keep a key down: after some three seconds it stands straight in a free lane.
 
 There is no pause, as in the original.
 

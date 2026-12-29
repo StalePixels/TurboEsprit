@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Runs the rules beside the original's own code, pass by pass, and compares the whole state.
 
-usage: run.py [SEED ...]    without one, seeds 1 to 48
+usage: run.py [SEED ...]    without one, seeds 1 to 48 and 1000 to 1099
 A seed gives the city, the skill, practice or a game, the dice and the keys.
+From 1000 on the driver turns at the junctions. Under it the keys are random.
 TE_ROM is a file with the 16K ROM of the 48K Spectrum, which the original uses.
 """
 import concurrent.futures
@@ -37,7 +38,7 @@ def main():
         return r.returncode, r.stdout.strip()
 
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
-        for code, text in pool.map(one, [int(a) for a in sys.argv[1:]] or range(1, 49)):
+        for code, text in pool.map(one, [int(a) for a in sys.argv[1:]] or [*range(1, 49), *range(1000, 1100)]):
             bad += code != 0
             print(text if code else text.split('\n')[-1])
     sys.exit(bad != 0)

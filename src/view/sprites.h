@@ -5,8 +5,8 @@
 #define SIZES 27
 #define SIZE_STEP 525              /* 256ths of a cell */
 #define SIZE_NEAR 2
-#define TILE_PAGES 90
-#define PIC_PAGES 5
+#define TILE_PAGES 81
+#define PIC_PAGES 4
 #define PIC_SALOON 0            /* 18 views of 27 sizes */
 #define PIC_VAN 486               /* 18 views of 27 sizes */
 #define PIC_SPORTS 972            /* 18 views of 27 sizes */

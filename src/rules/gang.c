@@ -92,13 +92,18 @@ static void enter(gang_t *k)
     }
 }
 
+thing_t *entered;
+
 void gang_enter(void)
 {
     gang_t *k;
 
+    entered = 0;
     for (k = gang; k < gang + 3; ++k)
-        if (!(k->fl & (G_GONE | G_ARRIVED)))
+        if (!(k->fl & (G_GONE | G_ARRIVED))) {
+            entered = thing_of(k);
             enter(k);
+        }
 }
 
 /* One of the roads into the city. */

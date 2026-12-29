@@ -111,7 +111,7 @@ static void add_thing(uint8_t id)
     i->id = id;
     i->dir = t->dir;
     i->colour = colour;
-    if (t->fl & F_SIDE)
+    if ((t->fl & F_SIDE) && id != ME)
         i->aside = t->fl & F_HALF ? 2 : 1;
     if (t->fl & F_CRASH)
         i->fire = (t->kind >> 6) + 1;
@@ -296,13 +296,14 @@ static void show(const item_t *i, uint8_t part)
     py = HORIZON + (times(EYE * 16, s) >> 4);
     px += 160;
     size = size_at(d);
-    if (i->aside) {
+    clip_left = -16;
+    clip_right = 336;
+    if (i->aside) {             /* the house at the near corner is in front of it, the one at the far corner is not */
         view_gap(i->aside - 1);
-        clip_left = gap_left;
-        clip_right = gap_right;
-    } else {
-        clip_left = -16;
-        clip_right = 336;
+        if (i->aside == 1)
+            clip_left = gap_left;
+        else
+            clip_right = gap_right;
     }
     if (px < -60 || px > 380)
         return;
@@ -375,6 +376,13 @@ static void shots(uint8_t part)
     }
 }
 
+static uint16_t off_middle(uint8_t n)
+{
+    int16_t x = items[n].x;
+
+    return x < 0 ? -x : x;
+}
+
 void things_frame(uint16_t part)
 {
     uint8_t n, k, v, p = part > 255 ? 255 : part;
@@ -385,11 +393,11 @@ void things_frame(uint16_t part)
     tiles_at = (uint8_t *)(0x2000 + ATTRIBUTES(made != shows));
     tiles_used = 0;
     slot3_set(PAGE_SLOTS);
-    /* The nearest first: they are in front. */
+    /* The nearest first: they are in front. Side by side, it is the one in the middle. */
     for (n = 1; n < n_items; ++n) {
         v = order[n];
         d = items[v].d;
-        for (k = n; k && items[order[k - 1]].d > d; --k)
+        for (k = n; k && (items[order[k - 1]].d > d || (items[order[k - 1]].d == d && off_middle(order[k - 1]) > off_middle(v))); --k)
             order[k] = order[k - 1];
         order[k] = v;
     }

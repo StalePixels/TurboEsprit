@@ -24,6 +24,12 @@ class Model:
         self.face(colour, *[(-x, y, z) for x, y, z in reversed(p)], lift=lift)
 
 
+def in_lane(m):
+    """A lane is 8 units. So wide that two cars side by side have room between them."""
+    m.faces = [(colour, [(x * .8, y * .9, z) for x, y, z in p], lift) for colour, p, lift in m.faces]
+    return m
+
+
 def shell(m, low, top, cabin, w, wc):
     """low: (z, y) of the upper edge of the body from the back to the front. cabin: (z, y) of the roof line."""
     b = .9

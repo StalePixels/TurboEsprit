@@ -92,7 +92,9 @@ The lights go through the steps at 0x8F10. Each has its time and the directions 
 
 0xEAB5 has three bytes for each gear: how fast the revs grow, their upper and lower limits, and how much speed they give. The gears change by themselves. Slow at a standstill gives reverse.
 
-A turn of the wheel moves the car by one or two eighths. A turn with the fire key makes the car turn at the next corner. Off a corner it turns round. The faster the car, the longer its tyres slide.
+A turn of the wheel moves the car by one or two eighths. A turn with the fire key makes the car turn at the next corner. Off a corner it turns round. The faster the car, the longer its tyres slide. While the keys are down the turn goes on, so the car can stop across the road. At a corner, a post or a garage it can then be stuck for good.
+
+After a turn that ends at a junction, the original marks a lane change on the wrong record: that of the last car of the gang that it looked at (0xDA80), not the player's.
 
 Every 64 passes the revs go off the tank of 40 units, and there are 11 tanks. The heat goes up and down there by the dice. Once in a while the seed makes a fault in the engine: then the heat only goes up, and at 11 the engine stops for good. A garage fills the tank and ends the fault. The car has to stand on the side road with its arrows off.
 

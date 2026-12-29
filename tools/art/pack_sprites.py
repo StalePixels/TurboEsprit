@@ -61,7 +61,7 @@ VIEWS = [(0, 0), (0, 4), (0, 12), (0, 20), (180, 0), (180, 4), (180, 12), (180, 
 
 
 def cars():
-    for name, model in (('SALOON', models.saloon()), ('VAN', models.van()), ('SPORTS', models.esprit())):
+    for name, model in (('SALOON', models.in_lane(models.saloon())), ('VAN', models.in_lane(models.van())), ('SPORTS', models.in_lane(models.esprit()))):
         group(name, '%d views of %d sizes' % (len(VIEWS), SIZES))
         for yaw, xc in VIEWS:
             for s in SIZE:

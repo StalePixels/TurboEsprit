@@ -508,6 +508,7 @@ static void turn(void)
 {
     uint8_t n = g.steps, v, a, b, k, was, row;
     cell_t c;
+    thing_t *t = &me;
 
     g.turns = n >= 5 ? n - 1 : n;
     g.myfl &= ~M_BUMP;
@@ -682,14 +683,17 @@ check:
             return;
         corner_turned();
         me.dir = 0;
+        t = entered;            /* the original has lost our car here: it takes the gang's */
+        if (!t)
+            return;
     }
-    if (!me.sub)
+    if (!t->sub)
         return;
-    me.fl |= F_CHANGE;
-    if (me.sub != 4)
+    t->fl |= F_CHANGE;
+    if (t->sub != 4)
         return;
-    if ((me.fl & F_SIDE) || outer_lane(&me) == me.lane)
-        me.fl &= ~F_CHANGE;
+    if ((t->fl & F_SIDE) || outer_lane(t) == t->lane)
+        t->fl &= ~F_CHANGE;
 }
 
 /* Fire with a turn of the wheel: the car turns at the corner, or round. */
@@ -960,4 +964,71 @@ void car_pass(void)
     if (g.arrow)
         arrow_flip(d);
     go_ahead(at);
+}
+
+/* Not in the original, where a car across the road can be stuck for good. */
+
+#define STUCK 15                /* passes */
+
+static uint8_t stuck;
+
+/* Straight in a lane of our side at this place, when there is room. */
+static uint8_t free_at(uint8_t at)
+{
+    uint8_t lane, n;
+
+    for (lane = 0x5F; lane > g.road.left; --lane) {
+        for (n = 0; n < 9; ++n)
+            if (cell(CELL(lane, at + 2 - n)))
+                break;
+        if (n < 9)
+            continue;
+        me.sub = me.dir = me.out = me.row = me.plan = 0;
+        me.fl = F_ON;
+        me.at = at;
+        me.lane = lane;
+        return 1;
+    }
+    return 0;
+}
+
+void car_free(void)
+{
+    uint8_t n, at, found = 0;
+
+    if (!me.dir || (me.fl & F_CRASH) || g.ending || (g.alert & (ALERT_CRASH | ALERT_OVER))) {
+        stuck = 0;
+        return;
+    }
+    if (g.speed >= 4 || g.speed <= -4 || (g.map & 1) || !(keys & (KEY_LEFT | KEY_RIGHT | KEY_SLOW | KEY_FAST | KEY_FIRE)))
+        return;
+    if (stuck < STUCK) {
+        ++stuck;
+        return;
+    }
+    me_off();
+    saved = me;
+    /* In front of the junction, or behind it when there is no road here. */
+    for (n = 0; n < 60 && !found; n += 4)
+        if (!(g.exits & 8))
+            found = free_at(g.cross + 106 + n);
+        else if (n < 16)
+            found = free_at(94 - n);
+    if (!found)
+        me = saved;
+    else {
+        stuck = 0;
+        at = me.at;
+        g.myfl = 0;
+        g.slide = 0;
+        g.arrow = g.arrow_lit = 0;
+        g.gear = 8;
+        g.speed = 0;
+        g.revs = 1;
+        g.scroll = 0;
+        g.view_end = CELL(0x5C, at - 58);
+        g.along = g.cross + 0xC7 - g.road.trim2 + g.road.trim1 - at;
+        g.blank = 1;
+    }
+    me_on();
 }

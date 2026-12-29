@@ -305,6 +305,7 @@ void gang_reset(void);
 void gang_lost(thing_t *t);
 void gang_left(thing_t *t);
 void gang_enter(void);
+extern thing_t *entered;        /* the last one that gang_enter tried, or 0 */
 void gang_restart(gang_t *k);
 void gang_warn(void);
 void gang_place(const thing_t *t, gang_t *out);
@@ -314,6 +315,7 @@ void walker_gone(const thing_t *t);
 
 /* car.c */
 void car_pass(void);
+void car_free(void);            /* after a pass */
 void score_add(uint8_t n);
 void penalty_add(uint8_t n);
 void me_off(void);

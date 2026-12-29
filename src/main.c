@@ -407,13 +407,18 @@ static void *rule(void *arg)
     slot2_set(PAGE_WORLD);
     slot3_set(PAGE_BOARD);
     if ((uint8_t)(uint16_t)arg == RULE_START) {
+        if (!g.seed)            /* the first race: by when it starts, as in the original */
+            g.seed = (uint16_t)frames << 8 | ZXN_READ_REG(REG_ACTIVE_VIDEO_LINE_L);
         rules_load();
         city_load(city);
         race_start(race_skill, race_play);
         life_start();
         return 0;
     }
-    return (void *)(uint16_t)race_pass();
+    if (race_pass())
+        return (void *)1;
+    car_free();
+    return 0;
 }
 
 uint8_t roll(void)

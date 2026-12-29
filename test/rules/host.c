@@ -173,7 +173,24 @@ int main(int argc, char **argv)
     for (i = 0; i < passes; ++i) {
         compare();
         if (bad) { printf("seed %d pass %d: %d differences\n", seed, i, bad); return 1; }
-        if (!hold--) {
+        if (seed >= 1000) {
+            /* This driver turns at the junctions, and tries to get out when it stands across the road. */
+            int at = me.at - 100 - g.cross, w = i / 20 % 5;
+            static const uint8_t ways[5] = { 25, 26, 4, 21, 22 };
+            static int turned, left;
+            static uint8_t side;
+
+            want = g.speed >= 7 ? 0 : 8;
+            if (left) {
+                --left;
+                want = 24 | side;
+            } else if (!me.dir && !(me.fl & F_SIDE) && at >= -4 && at <= 5 && i - turned > 40 && (g.exits & 5) != 5) {
+                turned = i;
+                side = g.exits & 1 ? 1 : g.exits & 4 ? 2 : 1 + (rand() >> 5 & 1);
+                left = 1 + (rand() >> 5) % 6;
+            } else if (me.dir && i - turned > 20)
+                want = ways[w];
+        } else if (!hold--) {
             int r = rand() >> 5 & 63;
             hold = rand() >> 5 & 15;
             want = r < 34 ? 8 : r < 37 ? 4 : 0;

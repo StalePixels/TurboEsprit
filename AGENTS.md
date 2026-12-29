@@ -140,6 +140,7 @@ The street is 320 x 136 pixels of Layer 2 in columns. The scale falls with the d
 ### Different from the original
 
 - The two pages about copies of the tape do not show.
+- A car that is stuck across the road comes free after three seconds of keys: `car_free` in `src/rules/car.c`. `main.c` calls it after the pass, so `race_pass` stays equal to the original.
 - 0 in the menu chooses another city. The original needs a new load for that.
 - The things move between two passes.
 - Each city has its own time of day.
