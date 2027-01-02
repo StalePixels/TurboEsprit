@@ -3,7 +3,7 @@
 | Test | What it does |
 |---|---|
 | `../tools/map/check.py` | decodes every item of the map, and checks that every byte of the tape file is in one |
-| `rules/run.py [SEED ...]` | runs the rules beside the original's own code in a Z80 core, and compares the whole state after each pass |
+| `rules/run.py [SEED ...]` | runs the rules beside the original's own code in a Z80 core, and compares the whole state after each pass, and the car and the street in the messages |
 | `sound/run.py` | records the menu tune on an emulated Next, and looks for each note in the sound |
 
 Each ends with 0 when all is right, and prints what is not. They need the original in `original/`. The first needs Pillow, the last numpy.

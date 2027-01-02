@@ -11,6 +11,7 @@
 #define FRONT_BANK 18
 #define NOISE_BANK 19
 #define STREETS_BANK 22         /* the other half of the rules */
+#define SPLASH_BANK 21          /* until boot_run. Then its pages are SPO_PAGE_PICS and one of dash_pages[] */
 #define PICTURES 3              /* one shows, one waits for the next frame, one is drawn */
 #define PAGE_A 18               /* 10 pages each */
 #define PAGE_B 48
@@ -21,7 +22,11 @@
 #define PAGE_SPARE 47
 #define PAGE_SMALL 30           /* colours and letters: small() in tools/art/pack_own.py */
 /* own.h has the pages of what tools/art makes: PAGE_FRONTS on (view.bin), PAGE_PICS
- * (pics.bin), PAGE_SLOTS (for each tile, the pattern that has it), PAGE_TILES (tiles.bin). */
+ * (pics.bin), PAGE_SLOTS (for each tile, the pattern that has it), PAGE_TILES (tiles.bin),
+ * PAGE_THEMES (theme_page() in tools/art/pack_own.py). Two texts come after it. */
+#define PAGE_README PAGE_FREE   /* README.TXT */
+#define PAGE_GUIDE (PAGE_FREE + 1)      /* the instructions, file ORIG_GUIDE of game.cfg */
+#define ORIG_GUIDE 1
 #define PAGE_NUMBERS (PAGE_FRONTS + 3)
 #define PAGE_ROWS (PAGE_FRONTS + 4)
 #define PAGE_GROUND (PAGE_FRONTS + 10)
@@ -62,7 +67,10 @@ extern uint8_t cycle_colours[4][2];     /* a line, the road, the edge of a slab,
 extern uint8_t arrows;                  /* lit: 1 left, 2 right */
 
 extern uint8_t city;                    /* 0 to 3 */
+extern uint8_t theme;                   /* the colours of the houses: 0 to THEMES - 1. They change when a race starts */
 extern const uint8_t dash_pages[6];
+
+void *machine_set(void);                /* boot/machine.c: once, after the data is loaded */
 
 void sprites_send(const uint8_t *from, uint8_t n, uint8_t before) __z88dk_callee;
 

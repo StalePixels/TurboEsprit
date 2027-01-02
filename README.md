@@ -21,9 +21,37 @@ Or download the [zip](https://spun.nextbestnetwork.com/catalogue/6j4rue/download
 ## What you need
 
 - A ZX Spectrum Next with 2 MB.
-- `Turbo Esprit - Side 1.tzx`, the tape, 47679 bytes. Put it in the folder of the NEX on the SD card. Without it, a Next with WiFi downloads it at the first start.
+- `Turbo Esprit - Side 1.tzx`, the tape, 47679 bytes.
+- `TurboEsprit.txt`, the instructions of the original, 3829 bytes.
 
-Start `TurboEsprit.nex` from the browser.
+Put both files in the folder of the NEX on the SD card. At the first start, a Next with WiFi downloads both. With no WiFi, only the tape must be on the card, and Instructions is then not in the menu.
+
+Start `TurboEsprit.nex` from the browser. A key ends the splash early.
+
+## The menu before the game
+
+This menu shows once, after the game has loaded.
+
+| Item | |
+|---|---|
+| Start | goes on to the cities |
+| README | shows `README.TXT`, when it is in the folder of the NEX |
+| Instructions | shows `TurboEsprit.txt`, when it is there |
+| Cheats | opens the list of cheats |
+| City colours | the colours of the houses, with four of them as samples |
+
+Q and A, or the cursor keys, go up and down. O and P change a value, and ENTER opens an item. SPACE goes back. In a text, Q and A move a line, O and P a page.
+
+All cheats are off at the start, and last until you leave the game.
+
+| Cheat | When it is on |
+|---|---|
+| Lives | a crash, an empty tank or a dead engine does not cost a life. In practice you start again in place of the end. T still takes a life, so that you can end a race |
+| Fuel | the tank stays full |
+| Cool engine | the engine never overheats and never stops for good. It can still get a fault, which a garage repairs |
+| Safe hit-car | the hit car bumps you, but cannot stop you. A crash into it is still a crash |
+
+City colours has Vivid, Mono, Green Screen, Amber, Pastel, Pastel Dusk, Pastel Medium and Pastel Dusk Medium. Vivid is the one at the start.
 
 ## Play
 

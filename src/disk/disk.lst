@@ -9,3 +9,4 @@ loading.c
 @../../lib/gitinit2gameshit/src/file/sp_nex_map_read_page.lst
 ../../lib/gitinit2gameshit/src/palette/sp_pal_9bit_load.c
 ../../lib/gitinit2gameshit/src/mem/sp_mmu_pair_map.c
+../text_reader/readme_load.c

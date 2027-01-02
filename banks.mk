@@ -7,12 +7,13 @@ endif
 
 SP_TYPE := nex
 SP_LIB := lib/gitinit2gameshit
-SP_BANK_NAMES := view front rules noise streets
+SP_BANK_NAMES := view front rules noise streets splash
 SP_BANK_view := 17
 SP_BANK_front := 18
 SP_BANK_rules := 16
 SP_BANK_noise := 19
 SP_BANK_streets := 22
+SP_BANK_splash := 21
 SP_PAGE_NAMES := boot disk
 SP_PAGE_boot := 40
 SP_PAGE_disk := 41
@@ -31,6 +32,7 @@ SP_ASSETS_front :=
 SP_ASSETS_rules := 
 SP_ASSETS_noise := 
 SP_ASSETS_streets := 
+SP_ASSETS_splash := src/splash/keys.bin
 SP_ASSETS_boot := 
 SP_ASSETS_disk := 
 
@@ -82,6 +84,15 @@ $(TMP_DIR)/bank_streets.o: $(call sp_lst_files,src/streets/streets.lst) $(SP_ASS
 		--codesegBANK_22 --constsegBANK_22 \
 		--datasegBANK_22 --bsssegBANK_22 \
 		$(SP_SRCS_streets) -o$@
+
+# Bank splash: 16K bank 21, at 0xC000 when mapped.
+SP_BANK_OBJS += $(if $(strip $(SP_SRCS_splash)),$(TMP_DIR)/bank_splash.o)
+$(TMP_DIR)/bank_splash.o: $(call sp_lst_files,src/splash/splash.lst) $(SP_ASSETS_splash) $(DEPS) | dirs
+	$(SAY) "  CC    bank splash (src/splash/splash.lst)"
+	$(Q)$(CC) $(CFLAGS) -c \
+		--codesegBANK_21 --constsegBANK_21 \
+		--datasegBANK_21 --bsssegBANK_21 \
+		$(SP_SRCS_splash) -o$@
 
 # Page boot: 8K page 40 (first half of 16K bank 20), at 0xC000 to 0xDFFF when mapped.
 SP_BANK_OBJS += $(if $(strip $(SP_SRCS_boot)),$(TMP_DIR)/page_boot.o)

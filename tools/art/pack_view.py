@@ -224,6 +224,6 @@ if __name__ == '__main__':
         f.write('#define NEAR_PAGES { %s }\n' % ', '.join(map(str, near_at)))
         for name, at in marks.items():
             f.write('#define %s 0x%04X\n' % (name, at))
-        for name in 'DASH SLAB ROAD LINE LEFT RIGHT FACE LEFT_FAR RIGHT_FAR SIDE_ROAD SIDE_PAVE SIDE_KERB PANEL'.split():
+        for name in 'TOWER DASH SLAB ROAD LINE LEFT RIGHT FACE LEFT_FAR RIGHT_FAR SIDE_ROAD SIDE_PAVE SIDE_KERB PANEL'.split():
             f.write('#define C_%s %d\n' % (name, getattr(C, name)))
         f.write('\n#endif\n')

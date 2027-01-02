@@ -9,3 +9,4 @@ thing_t things[N_THINGS];
 gang_t gang[3];
 thing_t saved;
 uint8_t keys;
+uint8_t cheat_lives, cheat_fuel, cheat_cool, cheat_safe;

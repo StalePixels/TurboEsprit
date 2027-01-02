@@ -41,6 +41,10 @@ the framework at `lib/gitinit2gameshit` (the `sp_` functions).
   a build. With a bank or page name, or `main`, it lists what is in it.
 - `sp.py trk compile SONG.spm --out FILE` compiles a song for the music player,
   the framework's `tracker` folder (`docs/tracker.md`).
+- `sp.py say "TEXT"` changes English into the symbols that the framework's
+  `speech` folder speaks (`docs/speech.md`).
+- `sp.py add --iso3d` adds the isometric engine and a small start for it
+  (`docs/iso3d.md`).
 
 Your own `.c` files go in the `.lst` of the bank, or of main memory, where they
 belong. Code in a bank runs at 0xC000; call it from main memory with `sp_far16`
@@ -67,10 +71,17 @@ finished PNGs. Masks and palettes are tracked.
 - `gfx/pictures.json` has the tables of the pictures and the data.
   `tools/pack.py` writes `src/disk/pics.h` and `src/disk/regions.h` from it.
   `gfx/README.md` describes the tables, the masks and `tools/masks.py`.
+- `gfx/own/` is for data that `own_load` reads. `make` adds every file there to the NEX and writes
+  their numbers in `src/disk/own.h`. This game has no such files: its own data is `data/own.bin`,
+  which the `Makefile` adds, with its numbers in `src/own.h`. Keep it out of `gfx/own/`, or it is in
+  the NEX twice.
+- `spooge.py lib add` of SPO/OGE adds library functions: the original's memory, `own_load`,
+  file calls without the ROM, and the original's time. SPO/OGE's `docs/library.md` describes
+  them, and the tools `dis.py`, `z80.h` and `leaks.py`.
 - `spooge.mk` has the build rules for all of these. The `Makefile` includes it.
 
-Do not edit `src/config.h`, `src/disk/pics.h` or `src/disk/regions.h`: `make`
-writes them. A change to the tables can change the numbers in them.
+Do not edit `src/config.h`, `src/disk/pics.h`, `src/disk/regions.h` or `src/disk/own.h`:
+`make` writes them. A change to the tables can change the numbers in them.
 
 The pages `boot` (40) and `disk` (41) run at 0xC000. Main memory calls them with
 `sp_far8` and `sp_far8_ptr`, and a request or a file name for them is in main
@@ -90,12 +101,14 @@ the original's data and pictures use, and `game.cfg` those of a `.z80`.
 | `src/` | main memory | `main.c`: loading, the order of pages, races and lives, keys, the interrupt |
 | `src/rules/` | 16, 22, main | the pass. The cars and walkers are in bank 22 (`src/streets/streets.lst`), the state, the board and what both banks use in main memory |
 | `src/view/` | 17 | the picture of the street |
-| `src/front/` | 18 | the pages of text, the dashboard, the map, the line of messages |
+| `src/front/` | 18 | the pages of text, the dashboard, the map, the line of messages, the colours of the city, and the menu before the game |
 | `src/noise/` | 19 | tunes, effects and engine, called by the interrupt |
+| `src/boot/machine.c` | page 40 | sets the layers and their palettes, once, after the data is loaded |
+| `src/splash/` | 21 | the Stale Pixels splash, a copy of StalePixels/splash. It runs first, and only once |
 
 ### Our own data
 
-`tools/art/` draws everything: houses, cars, people, dashboard, letters, colours. `tools/art/make.sh` runs it and writes `gfx/own/own.bin`, which the Makefile appends to the NEX, and the headers `src/own.h`, `src/view/space.h`, `src/view/sprites.h` and `src/view/pages.inc`. The game reads that data from its own NEX at the start. After a change in `tools/art/`, run `make.sh`: `make` does not.
+`tools/art/` draws everything: houses, cars, people, dashboard, letters, colours. `tools/art/make.sh` runs it and writes `data/own.bin`, which the Makefile appends to the NEX, and the headers `src/own.h`, `src/view/space.h`, `src/view/sprites.h` and `src/view/pages.inc`. The game reads that data from its own NEX at the start. After a change in `tools/art/`, run `make.sh`: `make` does not.
 
 The loading screen is a mask over the original's: `tools/art/loading.py` paints it, then `tools/masks.py make`.
 
@@ -112,7 +125,19 @@ No dither, and hard edges only.
 | 63, 46 | the tables of the rules, and the board. In the rules' banks they are in slots 2 and 3 |
 | 39 | the sprites of the next picture |
 | 11 | letters, the tilemap and the buffer for files |
-| from 64 | our own data: `src/own.h` |
+| 42, 43 | bank 21: the splash until `splash_show` returns. Then 42 is the index of the pictures, which `boot_run` loads, and 43 a page of the dashboard, which `load` reads. Each load fills its page to the last byte |
+| from 64 | our own data: `src/own.h`. 200 has the themes |
+| 201, 202 | the texts of the menu before the game: `PAGE_README` and `PAGE_GUIDE` |
+
+### The menu before the game
+
+`start_run` in `src/front/start.c` shows it once, after `load` and before the interrupt starts. It is `start_menu` of SPO/OGE, with `text_reader` and `text_screen`, which need interrupts off, the ROM in slots 0 and 1, and page `boot`. They write in page 11 and in the palette of the text. `machine_set` comes after them and sets both for the game.
+
+- README is `README.TXT` in the folder of the NEX. Instructions is `TurboEsprit.txt`, the second original file in `game.cfg`, with `optional = yes`: with no WiFi the game starts without it. A text with a length of 0 has no item.
+- City colours writes to `theme`. Its names and samples are in `PAGE_THEMES`, which is in slot 2 while the menu shows.
+- The cheats are `cheat_lives`, `cheat_fuel`, `cheat_cool` and `cheat_safe` in `src/rules/state.c`. With all of them 0 the rules are equal to the original. A cheat never leaves out a `roll()`, so the dice stay the same.
+- `cheat_lives` does not count a life that ends with `ALERT_CRASH`, in a game and in practice. `KEY_QUIT` still takes one: it is the only way out of a race that does not end.
+- With `cheat_cool` the heat stops at 9. A fault in the engine still comes.
 
 ### Time
 
@@ -128,6 +153,14 @@ The street is 320 x 136 pixels of Layer 2 in columns. The scale falls with the d
 - **Ground.** Each row has a type: street, junction, stop line, crossing. A row is copied only when its type changes. The lines and slabs move by colours, 64 of them, that the interrupt sends.
 - **Things.** Hardware sprites with 4 bits a pixel. There is a picture for each size. The patterns go up by DMA when they are not there yet, and `tiles_out` cuts at the edges of the view and behind corners.
 
+### Themes
+
+`theme` in main memory is the colour theme, 0 to `THEMES` - 1. `city_colours` in `src/front/city.c` applies it when a race starts. The menu before the game sets it. Theme 0, Vivid, is the cities as `tools/art/colours.py` has them.
+
+- A theme changes the fronts of the houses (64 to 183 of the Layer 2 palette) and the distant towers (14, 15), for each of the four cities. Sky, road, pavement, dashboard, map, sprites and text are the same in all themes. The fronts far away are blended with the haze of the city.
+- `tools/art/themes.py` has the colours. `python3 tools/art/look.py --themes FOLDER` makes a picture of each theme with the four cities.
+- `PAGE_THEMES` has the data. Map it to a slot to read it. At `THEME_NAMES` each name has `THEME_NAME` bytes and ends with a 0. `THEME_LIST` has the addresses of the names with the page in slot 2. At `THEME_SWATCHES` each theme has `THEME_SWATCH` colours, 2 bytes each: two walls, trim, glass. `src/own.h` has the numbers.
+
 ### Rules for a change
 
 - No text, number table or shape of the original in a source file. Take it from the loaded data by its address.
@@ -140,6 +173,7 @@ The street is 320 x 136 pixels of Layer 2 in columns. The scale falls with the d
 ### Different from the original
 
 - The two pages about copies of the tape do not show.
+- A menu before the game has two texts, cheats and the colours of the city.
 - A car that is stuck across the road comes free after three seconds of keys: `car_free` in `src/rules/car.c`. `main.c` calls it after the pass, so `race_pass` stays equal to the original.
 - 0 in the menu chooses another city. The original needs a new load for that.
 - The things move between two passes.

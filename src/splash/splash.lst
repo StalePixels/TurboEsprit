@@ -1,0 +1,8 @@
+splash.c
+../../lib/gitinit2gameshit/src/sprite/sp_spr_hide_all.c
+../../lib/gitinit2gameshit/src/irq/sp_irq_save.c
+../../lib/gitinit2gameshit/src/irq/sp_irq_restore.c
+../../lib/gitinit2gameshit/src/irq/sp_video_is_60hz.c
+../../lib/gitinit2gameshit/src/input/sp_joy1_read.c
+../../lib/gitinit2gameshit/src/input/sp_joy2_read.c
+asset_keys_bin.asm

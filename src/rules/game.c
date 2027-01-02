@@ -230,7 +230,7 @@ static void shoved_pass(void)
         return;
     sound(SND_CRASH);
     say(SAY_BANG, 0, 0);
-    if (roll() & 3)
+    if ((roll() & 3) || cheat_safe)
         return;
     say(SAY_LOTUS, 0, 0);
     g.alert |= ALERT_CRASH | ALERT_OVER;
@@ -295,9 +295,13 @@ uint8_t race_pass(void)
     }
     if (g.play && ((gang[0].fl & 0xC0) && (gang[1].fl & 0xC0) && (gang[2].fl & 0xC0)))
         goto over;
-    if (g.alert & ALERT_CRASH)
+    if (g.alert & ALERT_CRASH) {
         n = 10;
-    else if (keys & KEY_QUIT)
+        if (cheat_lives) {
+            g.ending = n;
+            return 0;
+        }
+    } else if (keys & KEY_QUIT)
         n = 1;
     else
         return 0;

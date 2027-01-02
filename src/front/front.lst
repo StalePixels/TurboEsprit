@@ -2,3 +2,9 @@ dash.c
 map.c
 words.c
 pages.c
+city.c
+../../lib/gitinit2gameshit/src/irq/sp_frame_wait.c
+../start_menu/start_menu.c
+../text_reader/text_reader.c
+../text_screen/text_put.c
+start.c

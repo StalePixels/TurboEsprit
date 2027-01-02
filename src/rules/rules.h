@@ -224,6 +224,12 @@ extern thing_t saved;
 #define KEY_QUIT 0x40
 extern uint8_t keys;
 
+/* The cheats, 0 or 1. With all of them 0 the rules are the original's. */
+extern uint8_t cheat_lives;     /* a life that ends without KEY_QUIT does not count */
+extern uint8_t cheat_fuel;      /* the tank stays as it is */
+extern uint8_t cheat_cool;      /* the heat stays under 10, where the engine overheats */
+extern uint8_t cheat_safe;      /* the hit car only bumps */
+
 /* What the rules tell the rest of the program. */
 #define SAY_VIEW 1              /* the direction, or the name of the map */
 #define SAY_GAME_OVER 2

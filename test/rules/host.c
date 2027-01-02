@@ -15,7 +15,10 @@ static int dice_z, dice_c;
 uint8_t host_rand(void) { return rolls_[dice_c++ & 4095]; }
 static int said;
 static uint16_t say_last;
-void say(uint8_t what, uint8_t who, uint8_t where) { ++said; g.msg_time = what == SAY_VIEW ? g.msg_time : what == SAY_BANG ? 10 : what == SAY_LOTUS ? 30 : 40; if (what != SAY_VIEW) g.alert |= ALERT_TEXT; say_last = what; (void)who; (void)where; }
+/* The last message with the name of a car: which one, the word of the name, and the street with 0x80 for E. */
+static uint8_t told[3], heard[3];
+static void hear(uint8_t what, uint8_t word, uint8_t where) { heard[0] = what; heard[1] = word; heard[2] = where; }
+void say(uint8_t what, uint8_t who, uint8_t where) { static const uint8_t words[] = { 0x8A, 0x88, 0x89 }; if (what == SAY_SEEN || what == SAY_ESCAPED || what == SAY_SUBMITS) hear(what, words[who], where); ++said; g.msg_time = what == SAY_VIEW ? g.msg_time : what == SAY_BANG ? 10 : what == SAY_LOTUS ? 30 : 40; if (what != SAY_VIEW) g.alert |= ALERT_TEXT; say_last = what; }
 void sound(uint8_t what) { (void)what; }
 
 static uint8_t rb(void *u, uint16_t a) { (void)u; return m[a]; }
@@ -47,6 +50,15 @@ static int until(uint16_t stop, long limit)
         if (z.pc == stop && !first)
             return 1;
         first = 0;
+        if (z.pc == 0xBA5F) {
+            uint16_t text = m[z.sp] | m[(uint16_t)(z.sp + 1)] << 8;
+
+            if (text == 0xDEBF || text == 0xDF81 || text == 0xBA48) {
+                told[0] = text == 0xDEBF ? SAY_SEEN : text == 0xDF81 ? SAY_ESCAPED : SAY_SUBMITS;
+                told[1] = m[text + 2];
+                told[2] = text == 0xDEBF ? z.l | (m[0xDECA] == 'E' ? 0x80 : 0) : 0;
+            }
+        }
         if (m[z.pc] == 0xED && m[(uint16_t)(z.pc + 1)] == 0x5F && z.pc > 0x9000) {
             for (i = 0; rolls[i]; ++i)
                 if (rolls[i] == z.pc)
@@ -107,6 +119,7 @@ static void compare(void)
     v = m[0x760E]; if (v != g.alert) { ++bad; printf("  alert %02x/%02x\n", v, g.alert); }
     v = m[0x73FF] - 0x30; if (v != g.lives) { ++bad; printf("  lives %d/%d\n", v, g.lives); }
     C("msg_time", 0x760F, g.msg_time);
+    if (memcmp(told, heard, 3)) { ++bad; printf("  message %d %02x %02x/%d %02x %02x\n", told[0], told[1], told[2], heard[0], heard[1], heard[2]); }
     C("skill", 0x7510, g.skill); C("hits", 0x750F, g.hits);
     v = m[0xA093] != 0; if (v != (g.arrow != 0)) { ++bad; printf("  arrow %d/%d\n", m[0xA093], g.arrow); }
     for (i = 1; i < N_THINGS; ++i) {

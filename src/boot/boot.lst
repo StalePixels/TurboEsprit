@@ -2,6 +2,7 @@ boot.c
 ui.c
 fetch.c
 snapshot.c
+machine.c
 @net.lst
 ../../lib/gitinit2gameshit/src/tilemap/sp_tmap_setup.c
 ../../lib/gitinit2gameshit/src/tilemap/sp_tmap_state.c
@@ -14,3 +15,4 @@ snapshot.c
 ../../lib/gitinit2gameshit/src/layer2/sp_l2_bank_set.c
 ../../lib/gitinit2gameshit/src/layer2/sp_l2_show.c
 ../../lib/gitinit2gameshit/src/layer2/sp_l2_hide.c
+../text_screen/text_screen.c

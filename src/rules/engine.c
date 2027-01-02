@@ -38,6 +38,8 @@ void heat_pass(void)
             ++v;
         else if (v)
             --v;
+        if (cheat_cool && v > 9)
+            v = 9;
         g.heat = v;
         if (v == 10)
             say(SAY_OVERHEAT, 0, 0);
@@ -46,6 +48,8 @@ void heat_pass(void)
             say(SAY_SEIZED, 0, 0);
         }
     }
+    if (cheat_fuel)
+        return;
     if (g.tank >= g.revs) {
         g.tank -= g.revs;
         return;

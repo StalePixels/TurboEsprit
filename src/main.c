@@ -14,9 +14,10 @@
 #include "rules/rules.h"
 #include "view/view.h"
 #include "front/front.h"
+#include "splash/splash.h"
 
 volatile uint8_t frames, ready;
-uint8_t arrows, city;
+uint8_t arrows, city, theme;
 show_t shows[2];
 show_t *made = &shows[0];
 static show_t *waits;           /* for the interrupt */
@@ -36,16 +37,13 @@ static uint8_t message_new;
 uint8_t controls[7] = { 34, 32, 33, 6, 7, 38, 15 };     /* J L K A S M T */
 uint8_t race_skill, race_play;
 uint8_t map_x, map_y;
+text_file_t readme = { PAGE_README }, guide = { PAGE_GUIDE };
 
 /* --- the interrupt ---------------------------------------------------------*/
 
 static uint8_t shown;           /* sprites on the screen */
 
-#define FOR_LAYER2 0x10
-#define FOR_SPRITES 0x20
-#define FOR_TEXT 0x30
-
-static void colours_set(uint8_t select, uint8_t index, const uint8_t *from, uint8_t n)
+void colours_set(uint8_t select, uint8_t index, const uint8_t *from, uint8_t n)
 {
     ZXN_NEXTREGA(REG_PALETTE_CONTROL, select);
     ZXN_NEXTREGA(REG_PALETTE_INDEX, index);
@@ -139,7 +137,7 @@ void text_number(uint8_t x, uint8_t y, uint16_t n, uint8_t digits, uint8_t colou
     }
 }
 
-/* The rules have something to say. The front bank writes it after the pass. */
+/* The rules have something to say. The front bank writes it after the pass, or before the tune of a life. */
 void say(uint8_t what, uint8_t who, uint8_t where)
 {
     message.what = what;
@@ -253,6 +251,7 @@ static void load(void)
     for (n = 0; n < OWN_DASH_PAGES; ++n)
         own_read(OWN_DASH + n, dash_pages[n], 1);
     own_read(OWN_SMALL, PAGE_SMALL, 1);
+    own_read(OWN_THEMES, PAGE_THEMES, 1);
 }
 
 void original_copy(void *to, uint16_t at, uint16_t n)
@@ -313,7 +312,7 @@ static void layer2(uint8_t on)
     ZXN_NEXTREGA(0x69, on ? 0x80 : 0);
 }
 
-static void palette_set(uint8_t select, const uint8_t *from)
+void palette_set(uint8_t select, const uint8_t *from)
 {
     uint8_t n;
 
@@ -340,48 +339,6 @@ void picture_show(uint8_t which)
     palette_set(FOR_LAYER2, (const uint8_t *)0x6000);
     ZXN_NEXTREGA(REG_LAYER_2_RAM_PAGE, back_page >> 1);
     layer2(1);
-}
-
-static void machine_set(void)
-{
-    ZXN_NEXTREG(0x4A, 0);               /* what shows where nothing is */
-    ZXN_NEXTREG(0x14, 0xE3);
-    ZXN_NEXTREG(0x4B, 0xE3);            /* transparent in sprites */
-    ZXN_NEXTREG(0x4C, 0x0F);            /* no colour of the text */
-    ZXN_NEXTREG(0x68, 0x80);            /* no ULA */
-    ZXN_NEXTREG(0x15, 0x73);            /* sprites, over the border, the lowest in front; text, sprites, Layer 2 */
-    ZXN_NEXTREG(0x1C, 0x0F);
-    ZXN_NEXTREG(0x19, 0);               /* sprites: only in the street */
-    ZXN_NEXTREG(0x19, 159);
-    ZXN_NEXTREG(0x19, 0);
-    ZXN_NEXTREGA(0x19, (uint8_t)(VIEW_ROWS - 1 - up));
-    ZXN_NEXTREGA(0x17, up);
-    ZXN_NEXTREGA(0x31, up);
-    ZXN_NEXTREG(0x18, 0);
-    ZXN_NEXTREG(0x18, 159);
-    ZXN_NEXTREG(0x18, 0);
-    ZXN_NEXTREG(0x18, 254);             /* street.asm needs the last row */
-    ZXN_NEXTREG(0x1B, 0);
-    ZXN_NEXTREG(0x1B, 159);
-    ZXN_NEXTREG(0x1B, 0);
-    ZXN_NEXTREG(0x1B, 255);
-    slot2_set(PAGE_SMALL);
-    memcpy((void *)LETTERS, (void *)(0x4000 + 3104), 768);
-    palette_set(FOR_SPRITES, (const uint8_t *)(0x4000 + 2048));
-    palette_set(FOR_TEXT, (const uint8_t *)(0x4000 + 2560));
-    text_clear(0, 32);
-    ZXN_NEXTREGA(0x6E, (TEXT - 0x4000) >> 8);
-    ZXN_NEXTREGA(0x6F, (LETTERS - 0x4000) >> 8);
-    ZXN_NEXTREG(0x6B, 0x89);            /* text of one bit, over the ULA */
-    ZXN_NEXTREG(REG_LAYER_2_CONTROL, 0x10);     /* 320 x 256 */
-}
-
-static void city_colours(void)
-{
-    slot2_set(PAGE_SMALL);
-    palette_set(FOR_LAYER2, (const uint8_t *)(0x4000 + (uint16_t)city * 512));
-    slot2_set(PAGE_SMALL);
-    memcpy(cycle_colours, (void *)(0x4000 + 3072 + city * 8), 8);
 }
 
 /* --- the race --------------------------------------------------------------*/
@@ -444,6 +401,15 @@ static void front(void *(*what)(void))
     sp_far16(what, SP_BANK16(FRONT_BANK));
 }
 
+/* The line of messages, when the rules have said something. */
+static void message_out(void)
+{
+    if (message_new) {
+        message_new = 0;
+        front(message_show);
+    }
+}
+
 /* A pass and what it says. Returns 1 when the race is over. */
 static uint8_t pass(void)
 {
@@ -484,10 +450,7 @@ static uint8_t pass(void)
         else if (map_y > 25)
             map_y = 25;
     }
-    if (message_new) {
-        message_new = 0;
-        front(message_show);
-    }
+    message_out();
     engine_set();
     sp_far16(view_pass, SP_BANK16(VIEW_BANK));
     return 0;
@@ -518,6 +481,7 @@ static void life_intro(void)
     draw(256);
     layer2(1);
     front(score_show);
+    message_out();              /* where the gang is: the first pass says something else */
     front(life_show);
     tune(TUNE_LIFE);
     for (n = 0; tune_on && (n < 25 || !key_now()); )
@@ -536,7 +500,8 @@ static void race(void)
 
     layer2(0);
     text_clear(0, 32);
-    city_colours();
+    front(city_colours);
+    message_new = 0;            /* the last pass of a race can leave one */
     sp_far16_ptr(rule, (void *)RULE_START, SP_BANK16(RULES_BANK));
     sp_far16(view_reset, SP_BANK16(VIEW_BANK));
     for (n = 0; n < PICTURES; ++n) {
@@ -580,10 +545,12 @@ int main(void)
 {
     uint8_t v;
 
+    sp_far16(splash_show, SP_BANK16(SPLASH_BANK));
     intrinsic_di();
     ZXN_NEXTREG(REG_TURBO_MODE, 0x03);
     sp_far8(boot_run, SPO_PAGE_BOOT);
     load();
+    sp_far16(start_run, SP_BANK16(FRONT_BANK));
     engine = -128;
     frame_part = 26;
     if (ZXN_READ_REG(REG_PERIPHERAL_1) & 4) {
@@ -591,7 +558,7 @@ int main(void)
         up = 7;
     }
     sp_irq_im2_on((void *)VECTORS, tick);
-    machine_set();
+    sp_far8(machine_set, SPO_PAGE_BOOT);
     v = z80_inp(0x001F);
     joystick = !(v & 0xE0) && (v & 3) != 3 && (v & 12) != 12;
     picture_next();

@@ -1,6 +1,6 @@
 # Makefile for TurboEsprit. This file is yours to edit; sp.py never changes it.
 # sp.py keeps banks.mk: the framework's path and the banks with their build rules.
-# gitinit2gameshit 0.3.0: the framework version of this project (tools/sp_upgrade.py).
+# gitinit2gameshit 0.5.0: the framework version of this project (tools/sp_upgrade.py).
 
 NAME := TurboEsprit
 BUILD_DIR := build
@@ -105,7 +105,7 @@ $(TMP_DIR)/main.o: $(call sp_lst_files,src/main.lst) $(call sp_rel,$(SP_MAIN_LIS
 
 # The link runs inside TMP_DIR, where appmake writes the NEX and the bank files.
 # What the game brings itself: tools/art. It goes behind the program.
-OWN := gfx/own/own.bin
+OWN := data/own.bin
 
 $(SPOOGE_LINKED): $(TMP_DIR)/main.o $(SP_BANK_OBJS) $(OWN)
 	$(SAY) "  LINK  $@"

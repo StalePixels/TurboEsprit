@@ -72,11 +72,12 @@ def palette(city, step=0, slab=0):
     p[KERB], p[KERB2], p[LINE], p[YELLOW] = city['kerb'], city['kerb2'], city['line'], city['yellow']
     p[ZEBRA], p[GUTTER], p[PAVE], p[PAVE2] = city['line'], city['gutter'], city['pave'], city['pave2']
     p[SIDE_ROAD], p[SIDE_PAVE], p[SIDE_KERB] = city['road'][2], shift(city['pave'], 0), city['kerb']
+    lit = city.get('shift', shift)          # a theme can have its own: themes.py
     for n, style in enumerate(city['fronts']):
         for k, c in enumerate(style.split()):
             for side in range(3):
-                p[FRONTS + 24 * side + 8 * n + k] = shift(c, city['light'][side])
+                p[FRONTS + 24 * side + 8 * n + k] = lit(c, city['light'][side])
             for side in range(2):
-                p[LEFT_FAR + 24 * side + 8 * n + k] = toward(shift(c, city['light'][side]), city['haze'], 2, 5)
+                p[LEFT_FAR + 24 * side + 8 * n + k] = toward(lit(c, city['light'][side]), city['haze'], 2, 5)
     p[227] = '707'
     return p

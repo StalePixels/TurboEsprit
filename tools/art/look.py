@@ -1,4 +1,7 @@
-"""One picture of the street on this computer. look.py OUT.png"""
+"""Pictures of the street on this computer.
+
+usage: look.py OUT.png              the cities, and some roads
+       look.py --themes FOLDER      theme-NUMBER-NAME.png for each theme, with the four cities and cars"""
 import math
 import sys
 
@@ -6,6 +9,8 @@ from PIL import Image
 
 import colours as C
 import facades
+import models
+import themes
 from space import *
 
 COLUMNS = {}
@@ -124,9 +129,43 @@ def column(q, x, s, h, st, u, base, far, side_road=0):
             q[x, v] = C.SIDE_PAVE if v < k - 1 else C.SIDE_KERB if v == k - 1 else C.SIDE_ROAD
 
 
-if __name__ == '__main__':
-    L = [2, 2, 3, 1, 4, 2, 3, 2, 0, 2, 4, 3, 1, 2, 4, 1, 2]
-    R = [2, 1, 2, 4, 3, 1, 2, 2, 0, 3, 1, 4, 2, 3, 1, 2, 2]
+def with_cars(im, cars):
+    """The street as RGB, with cars: a model, its paint, the degrees, units from the middle and cells away, far ones first."""
+    im = im.convert('RGB')
+    for model, paint, yaw, xc, d in cars:
+        s = scale(d)
+        p, ax, ay = models.draw(model, yaw, xc, s)
+        pal = models.palette(paint)
+        for y, r in enumerate(p):
+            for x, c in enumerate(r):
+                u, v = round(160 + xc * s) + x - ax, round(row(s)) + y - ay
+                if c != models.CLEAR and 0 <= u < W and 0 <= v < VIEW:
+                    im.putpixel((u, v), rgb(pal[c]))
+    return im
+
+
+def themes_look(folder):
+    saloon, van, esprit = models.saloon(), models.van(), models.esprit()
+    shots = ((3, 60, 20, [(saloon, 'silver', 0, -20, 20), (van, 'white', 180, 12, 17), (saloon, 'red', 180, 20, 10), (saloon, 'black', 0, -12, 9), (esprit, 'esprit', 0, -4, 3)]),
+             (2, 84, 20, [(saloon, 'cream', 0, -12, 20), (saloon, 'magenta', 180, 4, 15), (van, 'orange', 180, 12, 9), (saloon, 'green', 0, -12, 8), (esprit, 'esprit', 0, -4, 3)]),
+             (1, 74, 12, [(saloon, 'white', 0, -4, 18), (saloon, 'brown', 180, 4, 9), (esprit, 'esprit', 0, -4, 3)]),
+             (3, 92, 28, [(saloon, 'silver', 0, -12, 20), (saloon, 'black', 180, 4, 15), (van, 'blue', 180, 20, 11), (saloon, 'red', 0, -12, 9), (esprit, 'esprit', 0, -4, 3)]))
+    for t, (name, _, _) in enumerate(themes.THEMES):
+        out = Image.new('RGB', (2 * W + 8, 2 * VIEW + 8))
+        for n, (city, (lanes, along, cross, cars)) in enumerate(zip(themes.cities(t), shots)):
+            im = with_cars(street(city, lanes, along + .3, L, R, cross, 0), cars)
+            out.paste(im, ((n % 2) * (W + 8), (n // 2) * (VIEW + 8)))
+        file = '%s/theme-%d-%s.png' % (folder, t, name.lower().replace(' ', '-'))
+        out.resize((out.width * 2, out.height * 2), 0).save(file)
+        print(file)
+
+
+L = [2, 2, 3, 1, 4, 2, 3, 2, 0, 2, 4, 3, 1, 2, 4, 1, 2]
+R = [2, 1, 2, 4, 3, 1, 2, 2, 0, 3, 1, 4, 2, 3, 1, 2, 2]
+
+if __name__ == '__main__' and sys.argv[1] == '--themes':
+    themes_look(sys.argv[2])
+elif __name__ == '__main__':
     out = Image.new('RGB', (2 * W + 8, 3 * (VIEW + 6)), (60, 0, 60))
     shots = [(C.DAY, 3, 60, 20, 0), (C.DUSK, 2, 84, 20, 0), (C.RAIN, 1, 74, 12, 0), (C.NIGHT, 3, 92, 28, 0), (C.DAY, 2, 80, 20, 2), (C.DAY, 1, 30, 20, 0)]
     for n, (c, l, a, cr, ex) in enumerate(shots):

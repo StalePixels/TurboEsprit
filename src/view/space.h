@@ -16,6 +16,7 @@
 #define V_SCALE 0x06EA
 #define V_SKY 0x0A00
 #define V_END 0x0A88
+#define C_TOWER 14
 #define C_DASH 16
 #define C_SLAB 32
 #define C_ROAD 48
