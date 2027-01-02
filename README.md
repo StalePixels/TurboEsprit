@@ -53,6 +53,8 @@ All cheats are off at the start, and last until you leave the game.
 
 City colours has Vivid, Mono, Green Screen, Amber, Pastel, Pastel Dusk, Pastel Medium and Pastel Dusk Medium. Vivid is the one at the start.
 
+<img src="docs/screenshots/4-mono.png" width="320" height="256" alt="Mono: grey houses by day, with the cars in full colour"> <img src="docs/screenshots/5-pastel.png" width="320" height="256" alt="Pastel: soft green, rose and blue houses at dusk, and a queue at a zebra crossing">
+
 ## Play
 
 Choose a city with 1 to 4, then PLAY with 8, or PRACTICE with 7. Practice has no gang.
